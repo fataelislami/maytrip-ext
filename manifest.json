@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Maytrip - Trip Budget Calculator",
-  "version": "1.0",
+  "version": "1.1",
   "description": "Collect travel expenses from any website and calculate your trip budget automatically.",
   "permissions": [
     "contextMenus",
