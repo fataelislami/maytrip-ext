@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maytrip - Trip Budget Calculator</title>
+    <link href="styles.css" rel="stylesheet">
+</head>
+
+<body>
+
+    <!-- Sign-in view (shown until a Maytrip session exists) -->
+    <div id="signin-view" class="signin-view">
+        <div class="signin-card">
+            <img class="signin-logo" src="icons/icon128.png" alt="Maytrip">
+            <h2>Sign in to start</h2>
+            <p>
+                Maytrip captures trip prices from anywhere on the web and saves them to your account —
+                pick up where you left off on the site too.
+            </p>
+            <button id="btn-google-signin" class="btn-google">
+                <svg width="18" height="18" viewBox="0 0 18 18" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z"/>
+                    <path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"/>
+                    <path fill="#FBBC05" d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"/>
+                    <path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z"/>
+                </svg>
+                <span>Sign in with Google</span>
+            </button>
+            <div id="signin-error" class="signin-error hidden"></div>
+        </div>
+    </div>
+
+    <!-- Authenticated app shell -->
+    <div id="app-shell" class="hidden">
+        <!-- Header -->
+        <div class="header">
+            <h1>
+                <img class="logo" src="/icons/icon-white.png">
+                <span>May<span class="text-accent">trip</span>.co</span>
+                <button id="auth-btn" class="btn-header-upgrade" title="Sign out">Sign out</button>
+            </h1>
+
+            <!-- Trip Selector -->
+            <div id="trip-selector-container">
+                <div class="flex">
+                    <select id="trip-selector" class="select-input"></select>
+                    <button id="btn-new-trip" class="btn-icon btn-icon-accent" title="New Trip">
+                        <svg class="icon-small" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                        </svg>
+                    </button>
+                    <button id="btn-rename-trip" class="btn-icon" title="Rename Trip">
+                        <svg class="icon-small" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                        </svg>
+                    </button>
+                    <button id="btn-delete-trip" class="btn-icon btn-icon-danger" title="Delete Trip">
+                        <svg class="icon-small" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                    </button>
+                </div>
+                <div class="flex" style="margin-top: 8px;">
+                    <select id="currency-selector" class="select-input select-sm" title="Currency">
+                        <option value="IDR">IDR (Rp)</option>
+                        <option value="USD">USD ($)</option>
+                        <option value="JPY">JPY (¥)</option>
+                        <option value="EUR">EUR (€)</option>
+                        <option value="SGD">SGD (S$)</option>
+                        <option value="MYR">MYR (RM)</option>
+                        <option value="THB">THB (฿)</option>
+                        <option value="KRW">KRW (₩)</option>
+                    </select>
+                    <button id="btn-add-separator" class="btn-block-action" title="Add Section Divider">+ Section</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div id="item-list" class="content-area">
+            <div class="empty-state">
+                <p>No items yet.</p>
+                <p class="subtext">Right-click any text &rarr; "Add to Maytrip"</p>
+            </div>
+        </div>
+
+        <!-- Footer / Total -->
+        <div class="footer">
+            <div class="total-row">
+                <span class="label">Total Est.</span>
+                <span class="amount" id="total-price">Rp 0</span>
+            </div>
+            <div class="action-row">
+                <button id="btn-save" class="btn btn-accent" style="flex: 2;">
+                    <div class="btn-export-content">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                            <polyline points="17 21 17 13 7 13 7 21"/>
+                            <polyline points="7 3 7 8 15 8"/>
+                        </svg>
+                        <span>Save</span>
+                    </div>
+                </button>
+                <button id="btn-copy-text" class="btn-icon-block" title="Copy to Clipboard">
+                    <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+                    </svg>
+                </button>
+                <button id="btn-clear" class="btn-icon-block" title="Clear All">
+                    <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Save & share modal -->
+    <div id="save-modal" class="save-modal hidden">
+        <div class="save-modal-overlay"></div>
+        <div class="save-modal-panel">
+            <div class="save-modal-header">
+                <div>
+                    <h2>Save &amp; share</h2>
+                    <p class="save-modal-subtitle">Choose who can see this trip.</p>
+                </div>
+                <button id="btn-close-save-modal" class="save-modal-close" aria-label="Close">&times;</button>
+            </div>
+
+            <div class="vis-options">
+                <label class="vis-option" data-vis="private">
+                    <input type="radio" name="visibility" value="private">
+                    <span class="vis-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
+                    </span>
+                    <span class="vis-body">
+                        <span class="vis-title">Only me</span>
+                        <span class="vis-desc">Private. Only visible from your account.</span>
+                    </span>
+                </label>
+
+                <label class="vis-option" data-vis="unlisted">
+                    <input type="radio" name="visibility" value="unlisted">
+                    <span class="vis-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+                        </svg>
+                    </span>
+                    <span class="vis-body">
+                        <span class="vis-title">Anyone with the link</span>
+                        <span class="vis-desc">Hidden from feed. Only people you share the URL with can view.</span>
+                    </span>
+                </label>
+
+                <label class="vis-option" data-vis="public">
+                    <input type="radio" name="visibility" value="public">
+                    <span class="vis-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="2" y1="12" x2="22" y2="12"></line>
+                            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                        </svg>
+                    </span>
+                    <span class="vis-body">
+                        <span class="vis-title">Public</span>
+                        <span class="vis-desc">Listed in the Maytrip feed. Anyone can find it.</span>
+                    </span>
+                </label>
+
+                <div id="share-link-row" class="share-link-row hidden">
+                    <div class="share-link-caption" id="share-link-caption">Anyone with this link</div>
+                    <div class="share-link-controls">
+                        <input type="text" id="share-link-input" readonly>
+                        <button id="btn-open-link" class="btn-icon-link" title="Open in new tab" aria-label="Open in new tab">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                                <polyline points="15 3 21 3 21 9"/>
+                                <line x1="10" y1="14" x2="21" y2="3"/>
+                            </svg>
+                        </button>
+                        <button id="btn-copy-link" class="btn-copy-link">Copy</button>
+                    </div>
+                </div>
+
+                <div id="budget-vis-block" class="budget-vis-block hidden">
+                    <div class="budget-vis-heading">Budget visibility</div>
+
+                    <label class="vis-option" data-budget="public">
+                        <input type="radio" name="budgetVisibility" value="public">
+                        <span class="vis-icon">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <line x1="2" y1="12" x2="22" y2="12"></line>
+                                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                            </svg>
+                        </span>
+                        <span class="vis-body">
+                            <span class="vis-title">Show budget</span>
+                            <span class="vis-desc">Viewers see totals and every item's price.</span>
+                        </span>
+                    </label>
+
+                    <label class="vis-option" data-budget="hidden">
+                        <input type="radio" name="budgetVisibility" value="hidden">
+                        <span class="vis-icon">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                            </svg>
+                        </span>
+                        <span class="vis-body">
+                            <span class="vis-title">Hide budget</span>
+                            <span class="vis-desc">Viewers see the itinerary, not the prices.</span>
+                        </span>
+                    </label>
+
+                    <label class="vis-option" data-budget="request">
+                        <input type="radio" name="budgetVisibility" value="request">
+                        <span class="vis-icon">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                                <polyline points="22,6 12,13 2,6"></polyline>
+                            </svg>
+                        </span>
+                        <span class="vis-body">
+                            <span class="vis-title">By request</span>
+                            <span class="vis-desc">Viewers can ask for access. You approve each one.</span>
+                        </span>
+                    </label>
+                </div>
+            </div>
+
+            <div id="save-modal-status" class="save-modal-status hidden"></div>
+
+            <div class="save-modal-footer">
+                <button id="btn-modal-export-pdf" class="btn-secondary-pill">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                        <line x1="12" y1="18" x2="12" y2="12"/>
+                        <polyline points="9 15 12 18 15 15"/>
+                    </svg>
+                    Export PDF
+                </button>
+                <button id="btn-save-visibility" class="btn-primary-pill">Save changes</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="api.js"></script>
+    <script src="sidepanel.js"></script>
+</body>
+
+</html>

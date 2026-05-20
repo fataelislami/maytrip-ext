@@ -1,0 +1,18 @@
+# macOS
+.DS_Store
+
+# Editor / IDE
+.vscode/
+.idea/
+
+# Build output (if you start packaging later)
+dist/
+*.zip
+*.crx
+*.pem
+
+# Logs
+*.log
+
+# Env (no env right now, but future-proofing)
+.env*
