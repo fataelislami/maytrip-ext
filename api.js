@@ -1,10 +1,9 @@
 // Shared API helper used by both the service worker (importScripts) and the
 // side panel (<script src>). Bearer-token auth against the Maytrip backend.
 
-// Switch these to production URLs when shipping. Both background and side
-// panel read these globals.
-const MAYTRIP_API_URL = "http://localhost:8080";
-const MAYTRIP_WEB_URL = "http://localhost:3000";
+// Both the background service worker and the side panel read these globals.
+const MAYTRIP_API_URL = "https://api.maytrip.co";
+const MAYTRIP_WEB_URL = "https://maytrip.co";
 
 const TOKEN_KEY = "maytrip_token";
 
